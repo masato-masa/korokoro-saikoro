@@ -297,3 +297,22 @@ export function oriMatrix(o: number): number[][] {
 /** CSS の matrix3d（列優先） */
 export const cssMatrix = (R: number[][]): string =>
   `matrix3d(${R[0]![0]},${R[1]![0]},${R[2]![0]},0,${R[0]![1]},${R[1]![1]},${R[2]![1]},0,${R[0]![2]},${R[1]![2]},${R[2]![2]},0,0,0,0,1)`;
+
+/** 面 f の「右」（その面の CSS 上の x 軸）を、さいころのローカル座標で。cubeHtml の面の transform と対応する */
+const FACE_RIGHT = [
+  [1, 0, 0],
+  [-1, 0, 0],
+  [1, 0, 0],
+  [1, 0, 0],
+  [0, 0, -1],
+  [0, 0, 1],
+];
+/** 向き o のとき、上の面の絵を 画面の「上」が 絵の上になるよう 立て直す回転（度。CSS の rotate にそのまま使う。0・±90・180） */
+export function uprightTwist(o: number): number {
+  const R = oriMatrix(o);
+  const a = FACE_RIGHT[TOP[o]!]!;
+  const vx = R[0]![0]! * a[0]! + R[0]![1]! * a[1]! + R[0]![2]! * a[2]!;
+  const vy = R[1]![0]! * a[0]! + R[1]![1]! * a[1]! + R[1]![2]! * a[2]!;
+  const deg = Math.round((Math.atan2(vy, vx) * 180) / Math.PI);
+  return deg === 0 ? 0 : -deg;
+}

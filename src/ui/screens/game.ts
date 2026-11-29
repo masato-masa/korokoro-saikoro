@@ -1,6 +1,6 @@
 import { getLevel, nextLevelId } from '../../levels.ts';
 import {
-  DIR_NAME, DX, DY, K_CRACK, ROLL, TOP, WORLD_CONF, compile, cssMatrix, decode, isWinKey, mirrorDir, oriMatrix, startKey, starsOf, stepKey, worldIndexOf,
+  DIR_NAME, DX, DY, K_CRACK, ROLL, TOP, WORLD_CONF, compile, cssMatrix, decode, isWinKey, mirrorDir, oriMatrix, startKey, starsOf, stepKey, uprightTwist, worldIndexOf,
 } from '../../logic.ts';
 import { solvePath } from '../../solver.ts';
 import { crackSvg, cubeHtml, arrowSvg, downSvg, flagSvg, ghostSvg, iceSvg, rockSvg, FACE } from '../art.ts';
@@ -154,10 +154,24 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   const paintHoles = (br: number): void => {
     crackCells.forEach((p, idx) => tiles[p]!.classList.toggle('hole', ((br >> idx) & 1) === 1));
   };
-  /** いまの状態を そのまま 絵に（アニメなし） */
-  const snap = (): void => {
+  /** 上の面の絵を 立て直す（着地のあと）。上以外の面は 元の向きへ すぐ戻す。settle = 着地の勢いで ぴょこっと回して立てる */
+  const faceArts = cubes.map((c) => Array.from(c.querySelectorAll<SVGElement>('.face > svg')));
+  const twistCube = (i: number, o: number, settle: boolean): void => {
+    const top = TOP[o]!;
+    faceArts[i]!.forEach((art, f) => {
+      const deg = f === top ? uprightTwist(o) : 0;
+      const motion = settle && f === top && !reduced();
+      art.style.transition = motion ? 'transform 240ms cubic-bezier(0.34, 1.5, 0.5, 1)' : 'none';
+      art.style.transform = `rotate(${deg}deg)`;
+    });
+  };
+  /** いまの状態を そのまま 絵に（アニメなし。settle のときだけ 柄を回して立てる） */
+  const snap = (settle = false): void => {
     const s = decode(C, cur());
-    for (let i = 0; i < nC; i++) poseCube(i, s.p[i]!, s.o[i]!);
+    for (let i = 0; i < nC; i++) {
+      poseCube(i, s.p[i]!, s.o[i]!);
+      twistCube(i, s.o[i]!, settle);
+    }
     paintHoles(s.br);
   };
   const layout = (): void => {
@@ -353,7 +367,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       hosts.forEach((h) => h.classList.remove('moving'));
-      snap();
+      snap(true);
       for (const pl of plans) {
         hosts[pl.i]!.classList.remove('land');
         void hosts[pl.i]!.offsetWidth;
@@ -382,6 +396,19 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     void boardEl.offsetWidth;
     boardEl.classList.add('shake');
   };
+  /** ふたごで 片方だけ 動けなかったとき: 止まった側が ちいさく ゆれて、赤い輪が ひろがる（文字で説明しない） */
+  const markStuck = (d: number, kb: number, ka: number): void => {
+    const b = decode(C, kb);
+    const a = decode(C, ka);
+    for (let i = 0; i < nC; i++) {
+      if (b.p[i] !== a.p[i]) continue;
+      const h = hosts[i]!;
+      h.classList.remove('bump0', 'bump1', 'bump2', 'bump3', 'stuck');
+      void h.offsetWidth;
+      h.classList.add(`bump${dirOf(i, d)}`, 'stuck');
+      later(() => h.classList.remove('stuck'), 620);
+    }
+  };
   const doMove = (d: number): void => {
     if (cleared || disposed) return;
     if (busy) {
@@ -395,6 +422,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       bump(d);
       return;
     }
+    if (nC > 1) markStuck(d, k0, k1);
     keys.push(k1);
     moves.push(d);
     stash = null;
