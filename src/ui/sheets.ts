@@ -24,15 +24,8 @@ function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) =
 
 export function openHelpSheet(): void {
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li>盤の上を スワイプ（または 矢印キー）すると、さいころが 1 マス ころがる。</li>
-       <li>ゴールの 点線の 柄を <b>上</b> にして ゴールに とめると クリア。ころがすたびに 上の面は かわるよ。</li>
-       <li>色ゆか（▼ のしるし）には、さいころの <b>下</b> の面が その柄のときだけ 入れる。</li>
-       <li>ワールドごとに しかけが ふえる: こおり（すべる）・やじるし（出る向きが 決まる）・ふたご・かがみ・われるゆか（出ると あな）。</li>
-       <li>ゴールに つけなくなったら ひとつもどす か やりなおし。「さいたん」の 手数いないで ★3、+2 手いないで ★2。</li>
-       <li>こまったら ヒント。つぎに ころがす 向きを おしえるよ。</li>
-     </ul>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>スワイプでさいころを転がし、ゴールの柄を上にして止めます。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
