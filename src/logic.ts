@@ -18,11 +18,11 @@
 export type Dir = 0 | 1 | 2 | 3;
 export const DX = [0, 1, 0, -1];
 export const DY = [-1, 0, 1, 0];
-export const DIR_NAME = ['うえ', 'みぎ', 'した', 'ひだり'];
+export const DIR_NAME = ['うえ', '右', 'した', '左'];
 export const mirrorDir = (d: number): number => (d === 1 ? 3 : d === 3 ? 1 : d);
 
 /** 面の番号 0..5 = ねこ・さかな・にくきゅう・ほし・ハート・すず（上下・北南・東西 の組が 反対側） */
-export const FACE_NAMES = ['ねこ', 'さかな', 'にくきゅう', 'ほし', 'ハート', 'すず'];
+export const FACE_NAMES = ['猫', '魚', 'にくきゅう', '星', 'ハート', 'すず'];
 
 // ---- 向き ----
 type Tuple = [number, number, number, number, number, number]; // [上, 下, 北, 南, 東, 西] にある面
@@ -259,14 +259,14 @@ export interface WorldConf {
   teach: string;
 }
 export const WORLD_CONF: WorldConf[] = [
-  { name: 'ころがす', teach: 'スワイプで ころがす。ゴールの 柄を 上にして とめよう' },
-  { name: 'いろゆか', teach: '色ゆかの 柄は、さいころの 下の面と おなじ ときだけ 入れる' },
-  { name: 'こおり', teach: 'こおりに 入ると、とまれずに すべっていく' },
-  { name: 'やじるし', teach: 'やじるしの マスからは、その むきにしか 出られない' },
-  { name: 'ふたご', teach: 'ふたごは いっしょに 同じ むきへ ころがる' },
-  { name: 'かがみ', teach: '2 つめは、右と左が ぎゃくに ころがる' },
-  { name: 'われるゆか', teach: 'ひびの マスは、出ると あなに なる。もう もどれない' },
-  { name: 'ミックス', teach: 'ぜんぶの しかけを つかって ゴールへ' },
+  { name: '転がす', teach: 'スワイプで転がす。ゴールの柄を上にして止めよう' },
+  { name: 'いろゆか', teach: '色ゆかの柄は、さいころの下の面と同じときだけ入れる' },
+  { name: 'こおり', teach: 'こおりに入ると、とまれずにすべっていく' },
+  { name: 'やじるし', teach: 'やじるしのマスからは、その向きにしか出られない' },
+  { name: 'ふたご', teach: 'ふたごは一緒に同じむきへ転がる' },
+  { name: 'かがみ', teach: '2 つめは、右と左が逆に転がる' },
+  { name: 'われるゆか', teach: 'ひびのマスは、出ると穴になる。もうもどれない' },
+  { name: 'ミックス', teach: '全部のしかけを使ってゴールへ' },
 ];
 export const worldIndexOf = (id: string): number => Number(id.split('-')[0]) - 1;
 

@@ -101,7 +101,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     <div class="app game-screen">
       <header class="header">
         <div class="header-row">
-          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="もどる">${iconBack()}</button></div>
+          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
           <h1 class="title">ステージ ${level.id}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
@@ -109,15 +109,15 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
           </div>
         </div>
         <div class="status-bar">
-          <span class="stat"><span class="stat-label">てすう</span><span class="stat-num moves">0</span><span class="stat-label">/ さいたん ${level.par}</span></span>
+          <span class="stat"><span class="stat-label">手数</span><span class="stat-num moves">0</span><span class="stat-label">/ 最短 ${level.par}</span></span>
         </div>
       </header>
       <div class="board-wrap"><div class="board" style="--w:${W};--h:${level.h}">${Array.from({ length: C.n }, (_, p) => tileHtml(p)).join('')}${Array.from({ length: nC }, (_, i) => cubeHtml(i, nC > 1)).join('')}</div></div>
       <p class="msg" aria-live="polite"></p>
       <p class="sr-only" aria-live="polite"></p>
       <footer class="footer tools">
-        <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
-        <button class="tool retry-btn" type="button" aria-label="やりなおし">${iconReset()}</button>
+        <button class="tool undo-btn" type="button" aria-label="一つ戻す" disabled>${iconUndo()}</button>
+        <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
         <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
       </footer>
       <div class="overlay game-message" hidden>
@@ -126,8 +126,8 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
           <p class="message-stars"></p>
           <p class="message-sub"></p>
           <div class="message-buttons">
-            <button class="sheet-btn next-btn" type="button">つぎへ</button>
-            <button class="sheet-btn quiet again-btn" type="button">もういちど</button>
+            <button class="sheet-btn next-btn" type="button">次へ</button>
+            <button class="sheet-btn quiet again-btn" type="button">もう一度</button>
             <button class="sheet-btn quiet select-btn" type="button">ステージへ</button>
           </div>
         </div>
@@ -213,8 +213,8 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
   const updateMsg = (): void => {
     let m = '';
-    if (dead) m = 'もう ゴールに つけない。もどすか、やりなおしてね';
-    else if (wrongTopAtGoal()) m = 'ゴールの 柄を 上にして とめよう';
+    if (dead) m = 'もうゴールにつけない。戻すか、やり直してね';
+    else if (wrongTopAtGoal()) m = 'ゴールの柄を上にして止めよう';
     else if (level.id.endsWith('-1')) m = conf.teach;
     msgEl.textContent = m;
     msgEl.classList.toggle('bad', dead);
@@ -259,7 +259,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21 15 H15 V21 H9 V15 H3 Z" fill="#ff9d2e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
       hosts[i]!.appendChild(a);
     }
-    q('.sr-only').textContent = `ヒント: ${DIR_NAME[d]}へ ころがす`;
+    q('.sr-only').textContent = `ヒント: ${DIR_NAME[d]}へ転がす`;
   };
 
   // ---- ころがる（アニメ）----
@@ -466,7 +466,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     later(() => {
       q('.message-stars').innerHTML = stars(s);
       const m = moves.length;
-      q('.message-sub').textContent = `${m} 手${m <= level.par ? '（さいたん！）' : `（さいたん ${level.par} 手）`}`;
+      q('.message-sub').textContent = `${m} 手${m <= level.par ? '（最短！）' : `（最短 ${level.par} 手）`}`;
       q('.game-message').hidden = false;
     }, 1000);
   };
